@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portal de Inversión · ION · UCN</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap');
+
+  :root {
+    --navy:#0B1D3A;--navy2:#132850;--blue:#1A5FC8;--blue2:#2370E0;
+    --gold:#F5A623;--gold2:#FFBE4F;--green:#15B97A;--red:#E8445A;
+    --bg:#F0F4FA;--card:#FFFFFF;--text:#0B1D3A;--muted:#6B7A99;--border:#DDE3F0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+  /* LOGIN */
+  #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 50%,#1a3a6e 100%);position:relative;overflow:hidden;}
+  #login-screen::before{content:'';position:absolute;width:600px;height:600px;border-radius:50%;
+    background:radial-gradient(circle,rgba(26,95,200,0.3) 0%,transparent 70%);top:-150px;right:-100px;}
+  #login-screen::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;
+    background:radial-gradient(circle,rgba(245,166,35,0.15) 0%,transparent 70%);bottom:-100px;left:-50px;}
+  .login-card{background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.12);
+    border-radius:24px;padding:48px 40px;width:440px;position:relative;z-index:1;}
+  .login-logo{text-align:center;margin-bottom:32px;}
+  .login-logo .ucn-badge{display:inline-flex;align-items:center;gap:10px;background:rgba(245,166,35,0.15);
+    border:1px solid rgba(245,166,35,0.3);border-radius:100px;padding:6px 16px;margin-bottom:16px;}
+  .login-logo .ucn-badge span{color:var(--gold2);font-size:12px;font-weight:600;letter-spacing:0.08em;}
+  .login-logo h1{font-family:'Syne',sans-serif;font-size:28px;color:#fff;line-height:1.2;}
+  .login-logo h1 em{color:var(--gold2);font-style:normal;}
+  .login-logo p{color:rgba(255,255,255,0.5);font-size:13px;margin-top:6px;}
+  .login-tabs{display:flex;gap:4px;background:rgba(255,255,255,0.07);border-radius:12px;padding:4px;margin-bottom:28px;}
+  .login-tab{flex:1;padding:10px;border-radius:9px;border:none;background:transparent;color:rgba(255,255,255,0.5);
+    font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;}
+  .login-tab.active{background:rgba(255,255,255,0.12);color:#fff;}
+  .form-group{margin-bottom:16px;}
+  .form-group label{display:block;color:rgba(255,255,255,0.6);font-size:12px;font-weight:500;margin-bottom:6px;letter-spacing:0.05em;}
+  .form-group select,.form-group input{width:100%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);
+    border-radius:10px;padding:12px 14px;color:#fff;font-size:14px;font-family:'Inter',sans-serif;appearance:none;outline:none;transition:border-color 0.2s;}
+  .form-group select:focus,.form-group input:focus{border-color:var(--blue2);}
+  .form-group select option{background:var(--navy2);}
+  .btn-login{width:100%;padding:14px;background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);border:none;
+    border-radius:12px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;
+    transition:opacity 0.2s,transform 0.1s;font-family:'Inter',sans-serif;}
+  .btn-login:hover{opacity:0.9;} .btn-login:active{transform:scale(0.99);}
+  #login-error{color:#ff7a8a;font-size:13px;text-align:center;margin-top:12px;min-height:20px;}
+
+  /* APP */
+  #app{display:none;}
+  .topbar{background:var(--navy);height:64px;display:flex;align-items:center;padding:0 28px;gap:16px;
+    position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,0.2);}
+  .topbar-brand{display:flex;align-items:center;gap:10px;flex:1;}
+  .topbar-brand .dot{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold2));
+    border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .topbar-brand h2{font-family:'Syne',sans-serif;font-size:16px;color:#fff;line-height:1.1;}
+  .topbar-brand p{color:rgba(255,255,255,0.4);font-size:11px;}
+  .topbar-user{display:flex;align-items:center;gap:10px;}
+  .user-badge{background:rgba(255,255,255,0.08);border-radius:100px;padding:6px 14px;color:rgba(255,255,255,0.7);font-size:13px;font-weight:500;}
+  .user-badge strong{color:#fff;}
+  .btn-logout{background:rgba(255,255,255,0.08);border:none;border-radius:8px;color:rgba(255,255,255,0.5);
+    font-size:12px;padding:7px 12px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.2s;}
+  .btn-logout:hover{background:rgba(255,255,255,0.14);color:#fff;}
+
+  /* NAV */
+  .nav-tabs{background:#fff;border-bottom:1px solid var(--border);display:flex;padding:0 28px;gap:4px;overflow-x:auto;}
+  .nav-tab{padding:14px 18px;border:none;background:none;color:var(--muted);font-size:14px;font-weight:500;
+    cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all 0.2s;font-family:'Inter',sans-serif;}
+  .nav-tab:hover{color:var(--blue);}
+  .nav-tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+
+  /* CONTENT */
+  .content{padding:28px;max-width:1200px;margin:0 auto;}
+  .view{display:none;} .view.active{display:block;}
+
+  /* CARDS */
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+  .stat-card{background:var(--card);border-radius:16px;padding:20px 24px;border:1px solid var(--border);}
+  .stat-card .label{font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;}
+  .stat-card .value{font-size:28px;font-weight:800;color:var(--text);line-height:1;}
+  .stat-card .value span{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px;}
+  .stat-card.accent{background:linear-gradient(135deg,var(--blue),var(--blue2));}
+  .stat-card.accent .label,.stat-card.accent .value,.stat-card.accent .value span{color:rgba(255,255,255,0.8);}
+  .stat-card.accent .value{color:#fff;}
+  .stat-card.gold{background:linear-gradient(135deg,#E8860A,var(--gold));}
+  .stat-card.gold .label,.stat-card.gold .value span{color:rgba(255,255,255,0.8);}
+  .stat-card.gold .value{color:#fff;}
+
+  .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .section-header h3{font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;}
+
+  /* RANKING */
+  .ranking-card{background:var(--card);border-radius:20px;border:1px solid var(--border);overflow:hidden;margin-bottom:28px;}
+  .ranking-header{background:linear-gradient(135deg,var(--navy) 0%,#1a3a6e 100%);padding:20px 28px;display:flex;align-items:center;gap:14px;}
+  .ranking-header .trophy{font-size:32px;}
+  .ranking-header h3{color:#fff;font-family:'Syne',sans-serif;font-size:18px;}
+  .ranking-header p{color:rgba(255,255,255,0.5);font-size:12px;}
+  .ranking-list{padding:8px 0;}
+  .ranking-item{display:flex;align-items:center;padding:14px 28px;border-bottom:1px solid var(--border);gap:16px;transition:background 0.15s;}
+  .ranking-item:last-child{border-bottom:none;}
+  .ranking-item:hover{background:#f7f9ff;}
+  .rank-pos{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0;}
+  .rank-pos.pos1{background:linear-gradient(135deg,#FFC914,#FFE066);color:#7A5500;}
+  .rank-pos.pos2{background:linear-gradient(135deg,#B0B8C8,#D8DEE8);color:#3A4A5A;}
+  .rank-pos.pos3{background:linear-gradient(135deg,#B87333,#D4956A);color:#fff;}
+  .rank-pos.pos4,.rank-pos.pos5{background:var(--bg);color:var(--muted);}
+  .rank-info{flex:1;}
+  .rank-info .group-label{font-size:13px;color:var(--muted);}
+  .rank-info .group-name{font-size:15px;font-weight:700;color:var(--text);}
+  .rank-amount{font-size:22px;font-weight:800;color:var(--text);text-align:right;}
+  .rank-amount small{font-size:12px;font-weight:400;color:var(--muted);display:block;}
+  .rank-bar-wrap{flex:0 0 120px;}
+  .rank-bar{height:6px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .rank-bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--gold));transition:width 0.6s ease;}
+  .empty-ranking{text-align:center;padding:48px;color:var(--muted);}
+  .empty-ranking .emoji{font-size:40px;margin-bottom:12px;}
+
+  /* TABLE */
+  .table-card{background:var(--card);border-radius:16px;border:1px solid var(--border);overflow:hidden;}
+  .table-card table{width:100%;border-collapse:collapse;}
+  .table-card thead th{background:var(--bg);padding:12px 20px;text-align:left;font-size:11px;font-weight:600;
+    color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;border-bottom:1px solid var(--border);}
+  .table-card tbody td{padding:14px 20px;font-size:14px;border-bottom:1px solid var(--border);}
+  .table-card tbody tr:last-child td{border-bottom:none;}
+  .table-card tbody tr:hover{background:#f7f9ff;}
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600;}
+  .badge-blue{background:#EBF2FF;color:var(--blue);}
+  .badge-green{background:#E6FFF5;color:#0C9060;}
+  .badge-gold{background:#FFF8E8;color:#9A6200;}
+  .badge-gray{background:var(--bg);color:var(--muted);}
+
+  /* INVEST HERO */
+  .invest-hero{background:linear-gradient(135deg,var(--navy) 0%,#162d5a 100%);border-radius:20px;padding:32px;margin-bottom:24px;position:relative;overflow:hidden;}
+  .invest-hero::before{content:'';position:absolute;right:-40px;top:-60px;width:250px;height:250px;border-radius:50%;
+    background:radial-gradient(circle,rgba(245,166,35,0.2) 0%,transparent 70%);}
+  .invest-hero h2{font-family:'Syne',sans-serif;font-size:22px;color:#fff;margin-bottom:4px;}
+  .invest-hero p{color:rgba(255,255,255,0.5);font-size:13px;}
+  .invest-hero .budget-display{margin-top:20px;display:flex;gap:20px;flex-wrap:wrap;}
+  .budget-item .bl{font-size:11px;color:rgba(255,255,255,0.4);font-weight:500;text-transform:uppercase;letter-spacing:0.07em;}
+  .budget-item .bv{font-size:26px;font-weight:800;color:#fff;}
+  .budget-item .bv.gold{color:var(--gold2);}
+  .budget-item .bv.green{color:#4DFFC3;}
+  .budget-item .bv.red{color:#FF8FA0;}
+
+  /* INVEST FORM */
+  .invest-form-card{background:var(--card);border-radius:20px;border:1px solid var(--border);padding:28px;margin-bottom:24px;}
+  .invest-form-card h3{font-size:16px;font-weight:700;margin-bottom:20px;}
+  .setup-label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;}
+  .investor-setup{background:var(--bg);border-radius:12px;padding:20px;margin-bottom:20px;}
+  .member-selector{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+  .member-btn{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;
+    font-size:13px;font-weight:500;color:var(--text);text-align:left;transition:all 0.15s;font-family:'Inter',sans-serif;}
+  .member-btn:hover{border-color:var(--blue);color:var(--blue);}
+  .member-btn.selected{border-color:var(--green);background:#E6FFF5;color:#0C9060;}
+
+  /* GROUP INVESTMENT CARDS */
+  .group-invest-section{margin-bottom:20px;}
+  .group-invest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;}
+  .group-target-card{border:1.5px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;
+    transition:all 0.15s;position:relative;background:#fff;}
+  .group-target-card:hover{border-color:var(--blue);transform:translateY(-1px);box-shadow:0 4px 16px rgba(26,95,200,0.1);}
+  .group-target-card.has-amount{border-color:var(--blue);background:#EBF2FF;}
+  .group-target-card .gt-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;}
+  .group-target-card .gt-members{font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.4;}
+  .group-target-card .gt-amount-row{display:flex;align-items:center;gap:8px;}
+  .group-target-card .gt-amount-label{font-size:11px;color:var(--muted);font-weight:500;}
+  .group-target-card .gt-amount-val{font-size:16px;font-weight:800;color:var(--blue);}
+  .group-target-card .gt-amount-val.zero{color:var(--muted);font-weight:400;font-size:13px;}
+
+  .group-slider-row{display:flex;align-items:center;gap:10px;margin-top:10px;}
+  .group-mini-slider{flex:1;appearance:none;height:5px;border-radius:3px;
+    background:linear-gradient(to right,var(--blue) 0%,var(--blue) var(--pct,0%),var(--border) var(--pct,0%),var(--border) 100%);
+    outline:none;cursor:pointer;}
+  .group-mini-slider::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;
+    background:var(--blue);border:2px solid #fff;box-shadow:0 2px 6px rgba(26,95,200,0.4);cursor:pointer;}
+
+  /* BUDGET INDICATOR */
+  .budget-indicator{background:var(--bg);border-radius:12px;padding:16px 20px;margin-bottom:20px;
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  .bi-item .bi-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;}
+  .bi-item .bi-val{font-size:18px;font-weight:800;color:var(--text);}
+  .bi-item .bi-val.ok{color:var(--green);}
+  .bi-item .bi-val.warn{color:var(--gold);}
+  .bi-item .bi-val.over{color:var(--red);}
+  .budget-bar-wrap{width:100%;height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:8px;}
+  .budget-bar-fill{height:100%;border-radius:4px;transition:width 0.3s,background 0.3s;}
+
+  .btn-invest{width:100%;padding:16px;background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);
+    border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;
+    font-family:'Inter',sans-serif;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-invest:hover{opacity:0.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,95,200,0.35);}
+  .btn-invest:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;transform:none;box-shadow:none;}
+
+  /* RESULT CARD */
+  .current-invest-card{background:linear-gradient(135deg,#E6FFF5,#F0FFF9);border:1.5px solid #A7EDD4;border-radius:16px;padding:20px 24px;margin-top:16px;}
+  .current-invest-card h4{font-size:14px;color:#0C6B47;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+  .invest-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.06);}
+  .invest-row:last-child{border-bottom:none;}
+  .invest-row .ir-label{font-size:13px;color:#2A6B4F;}
+  .invest-row .ir-val{font-size:14px;font-weight:700;color:#0C6B47;}
+  .btn-change{margin-top:12px;padding:10px 18px;background:none;border:1.5px solid #15B97A;border-radius:10px;
+    color:#0C9060;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s;}
+  .btn-change:hover{background:#15B97A;color:#fff;}
+
+  /* ALLOC TABLE inside result */
+  .alloc-table{width:100%;border-collapse:collapse;margin-top:8px;}
+  .alloc-table td{padding:6px 0;font-size:13px;color:#2A6B4F;border-bottom:1px solid rgba(0,100,60,0.08);}
+  .alloc-table td:last-child{text-align:right;font-weight:700;color:#0C6B47;border-bottom:none;}
+  .alloc-table tr:last-child td{border-bottom:none;}
+
+  /* PROGRESS */
+  .progress-section{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:20px 24px;margin-bottom:28px;}
+  .progress-section h4{font-size:14px;font-weight:700;margin-bottom:14px;}
+  .progress-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .progress-label{font-size:12px;font-weight:600;color:var(--text);min-width:80px;}
+  .progress-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+  .progress-fill{height:100%;border-radius:4px;transition:width 0.5s ease;}
+  .progress-count{font-size:12px;color:var(--muted);min-width:60px;text-align:right;}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:28px;right:28px;background:var(--navy);color:#fff;padding:14px 20px;
+    border-radius:12px;font-size:14px;font-weight:500;z-index:9999;opacity:0;transform:translateY(10px);
+    transition:all 0.3s;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,0.3);}
+  #toast.show{opacity:1;transform:translateY(0);}
+  #toast.success{border-left:4px solid var(--green);}
+  #toast.error{border-left:4px solid var(--red);}
+
+  /* DOCENTE */
+  .search-bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .search-bar input{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:10px;
+    font-size:14px;font-family:'Inter',sans-serif;outline:none;min-width:200px;}
+  .search-bar input:focus{border-color:var(--blue);}
+  .filter-btn{padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:#fff;
+    cursor:pointer;font-size:13px;font-weight:500;font-family:'Inter',sans-serif;transition:all 0.15s;}
+  .filter-btn.active{border-color:var(--blue);color:var(--blue);background:#EBF2FF;}
+  .amount-pill{font-weight:700;color:var(--blue);}
+
+  /* CHARTS */
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px;}
+  @media(max-width:700px){.chart-grid{grid-template-columns:1fr;}}
+  .mini-donut-wrap{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:20px 24px;}
+  .mini-donut-wrap h4{font-size:14px;font-weight:700;margin-bottom:16px;}
+  .donut-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .donut-color{width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+  .donut-label{font-size:13px;color:var(--text);flex:1;}
+  .donut-count{font-size:13px;font-weight:700;color:var(--text);}
+  .donut-bar{flex:0 0 80px;}
+  .mini-bar{height:6px;border-radius:3px;}
+  .no-invested{color:var(--muted);font-style:italic;}
+
+  @media(max-width:600px){
+    .content{padding:16px;}
+    .login-card{width:95%;padding:32px 24px;}
+    .invest-hero{padding:20px;}
+    .invest-form-card{padding:20px;}
+    .topbar{padding:0 16px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="ucn-badge"><span>🎓 UCN · ECIEM · Ingeniería Comercial</span></div>
+      <h1>Portal de <em>Inversión</em></h1>
+      <p>Identificación de Oportunidades de Negocio</p>
+    </div>
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('student')">Estudiante</button>
+      <button class="login-tab" onclick="switchLoginTab('teacher')">Docente</button>
+    </div>
+    <div id="student-login">
+      <div class="form-group">
+        <label>PARALELO</label>
+        <select id="login-paralelo" onchange="updateGrupos()">
+          <option value="">Selecciona paralelo…</option>
+          <option value="1">Paralelo 1</option>
+          <option value="2">Paralelo 2</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>GRUPO</label>
+        <select id="login-grupo" onchange="updateNombres()">
+          <option value="">Selecciona grupo…</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>TU NOMBRE</label>
+        <select id="login-nombre">
+          <option value="">Selecciona tu nombre…</option>
+        </select>
+      </div>
+      <button class="btn-login" onclick="loginStudent()">Ingresar como Estudiante →</button>
+    </div>
+    <div id="teacher-login" style="display:none">
+      <div class="form-group">
+        <label>CONTRASEÑA DOCENTE</label>
+        <input type="password" id="teacher-pass" placeholder="Ingresa la contraseña…" onkeydown="if(event.key==='Enter') loginTeacher()"/>
+      </div>
+      <button class="btn-login" onclick="loginTeacher()">Ingresar como Docente →</button>
+    </div>
+    <div id="login-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="dot">📈</div>
+      <div>
+        <h2>Portal de Inversión</h2>
+        <p>Identificación de Oportunidades de Negocio · UCN</p>
+      </div>
+    </div>
+    <div class="topbar-user">
+      <div class="user-badge" id="user-badge-text"><strong>—</strong></div>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="nav-tabs"></div>
+  <div class="content">
+
+    <!-- VIEW: Mi Inversión -->
+    <div class="view" id="view-invest">
+      <div class="invest-hero">
+        <h2 id="invest-group-title">Grupo X · Paralelo Y</h2>
+        <p>Invierte el capital de tu grupo en los grupos de tu paralelo que crees tienen la mejor oportunidad de negocio</p>
+        <div class="budget-display">
+          <div class="budget-item"><div class="bl">Capital Total</div><div class="bv gold">$10,000</div></div>
+          <div class="budget-item"><div class="bl">Asignado</div><div class="bv green" id="budget-assigned">$0</div></div>
+          <div class="budget-item"><div class="bl">Disponible</div><div class="bv" id="budget-remaining">$10,000</div></div>
+        </div>
+      </div>
+
+      <div class="invest-form-card" id="invest-form-section">
+        <h3>💼 Registrar Inversión del Grupo</h3>
+
+        <div class="investor-setup">
+          <div class="setup-label">Paso 1 · Designar Inversor del Grupo</div>
+          <div class="member-selector" id="member-selector"></div>
+        </div>
+
+        <div class="group-invest-section">
+          <div class="setup-label">Paso 2 · Distribuir Capital entre Grupos del Paralelo</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Asigna montos (de $1.000 en $1.000) a uno o más grupos distintos al tuyo. El total no puede superar $10.000.</p>
+
+          <div class="budget-indicator">
+            <div class="bi-item"><div class="bi-label">Capital Asignado</div><div class="bi-val" id="bi-assigned">$0</div></div>
+            <div class="bi-item"><div class="bi-label">Disponible</div><div class="bi-val ok" id="bi-remaining">$10,000</div></div>
+            <div class="bi-item"><div class="bi-label">Grupos con inversión</div><div class="bi-val" id="bi-count">0</div></div>
+            <div style="width:100%">
+              <div class="budget-bar-wrap"><div class="budget-bar-fill" id="budget-bar-fill" style="width:0%;background:var(--green)"></div></div>
+            </div>
+          </div>
+
+          <div class="group-invest-grid" id="group-invest-grid"></div>
+        </div>
+
+        <button class="btn-invest" id="btn-invest" onclick="submitInvestment()">
+          📊 Confirmar Inversión del Grupo
+        </button>
+      </div>
+
+      <div id="invest-result-card" style="display:none">
+        <div class="current-invest-card">
+          <h4>✅ Inversión Registrada</h4>
+          <div class="invest-row"><span class="ir-label">Inversor designado</span><span class="ir-val" id="result-investor">—</span></div>
+          <div class="invest-row"><span class="ir-label">Total invertido</span><span class="ir-val" id="result-total">—</span></div>
+          <div class="invest-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+            <span class="ir-label">Distribución de inversión</span>
+            <table class="alloc-table" id="result-alloc"></table>
+          </div>
+          <div class="invest-row"><span class="ir-label">Registrado el</span><span class="ir-val" id="result-date">—</span></div>
+          <button class="btn-change" onclick="changeInvestment()">✏️ Modificar inversión</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: Ranking -->
+    <div class="view" id="view-ranking">
+      <div class="ranking-card">
+        <div class="ranking-header">
+          <div class="trophy">🏆</div>
+          <div>
+            <h3>Top 5 — Mayor Capital Invertido</h3>
+            <p>Ranking en tiempo real · Se actualiza cada 15 segundos</p>
+          </div>
+        </div>
+        <div class="ranking-list" id="ranking-list">
+          <div class="empty-ranking"><div class="emoji">📊</div><p>Aún no hay inversiones registradas</p></div>
+        </div>
+      </div>
+      <div class="progress-section">
+        <h4>📋 Progreso de Participación</h4>
+        <div id="progress-paralelo"></div>
+      </div>
+    </div>
+
+    <!-- VIEW: General -->
+    <div class="view" id="view-general">
+      <div class="stats-grid" id="general-stats"></div>
+      <div class="chart-grid">
+        <div class="mini-donut-wrap"><h4>🏆 Grupos más financiados (reciben inversión)</h4><div id="chart-received"></div></div>
+        <div class="mini-donut-wrap"><h4>🏫 Capital Invertido por Paralelo</h4><div id="chart-paralelos"></div></div>
+      </div>
+      <div class="ranking-card">
+        <div class="ranking-header">
+          <div class="trophy">🥇</div>
+          <div><h3>Ranking General — Top 5 por Capital Invertido</h3><p>Todos los paralelos</p></div>
+        </div>
+        <div class="ranking-list" id="ranking-general"></div>
+      </div>
+    </div>
+
+    <!-- VIEW: Paralelo 1 -->
+    <div class="view" id="view-paralelo1"><div id="paralelo1-content"></div></div>
+
+    <!-- VIEW: Paralelo 2 -->
+    <div class="view" id="view-paralelo2"><div id="paralelo2-content"></div></div>
+
+    <!-- VIEW: Docente -->
+    <div class="view" id="view-docente">
+      <div class="stats-grid" id="docente-stats"></div>
+      <div class="section-header"><h3>📋 Listado Completo de Inversiones</h3></div>
+      <div class="search-bar">
+        <input type="text" id="docente-search" placeholder="Buscar grupo, paralelo, inversor…" oninput="renderDocenteTable()"/>
+        <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">Todos</button>
+        <button class="filter-btn" id="filter-p1" onclick="setFilter('1')">Paralelo 1</button>
+        <button class="filter-btn" id="filter-p2" onclick="setFilter('2')">Paralelo 2</button>
+        <button class="filter-btn" id="filter-pending" onclick="setFilter('pending')">Sin invertir</button>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Paralelo</th><th>Grupo Inversor</th><th>Inversor Designado</th>
+              <th>Grupos Financiados</th><th>Total Invertido</th><th>Fecha</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="docente-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ═══ DATA ═══
+const TEACHER_PASS = 'ucnion2025';
+const STORAGE_KEY = 'ion_v3_investments';
+
+const STUDENTS = {
+  '1': {
+    1:['NOGUERA/PEREZ BELMAR','RIVERA/VEGA DIEGO','RODRÍGUEZ/PONCE PASCAL'],
+    2:['FLORES/IRIARTE JULIO','GARCÍA/ANGEL AMARO','ROJAS/VALDIVIA ALEXANDRA','GARVIZO/SANTIBÁÑEZ ISABELLA GIULLIANA'],
+    3:['FARÍAS/SAGUAS JADDE','GÓMEZ/MADRID JAVIERA','DELANOE/MARÍN MARTÍN','ROJO/ARAYA ESTEFANY DE LOS ANGELES'],
+    4:['DÍAZ/MUNDACA EMILIA','TORREJÓN/CASTILLO AGUSTÍN','SALAZAR/REBOLLEDO BENJAMÍN','TORRES/HURTADO LISSY'],
+    5:['CONTRERAS/VARGAS JESUS ARMANDO','MOYA/SEGOVIA RODRIGO','SUAZO/CISTERNAS JÁSURY SAUDÍ','CAMPUSANO/ALCAYAGA PÍA'],
+    6:['CASTILLO/LAGOS RENATA','URRA/CALFUÑIR ANTONIA','ROJAS/MUÑOZ SIMÓN','ORREGO/GALLARDO MAITE'],
+    7:['CARVAJAL/MARTÍNEZ MACARENA ANAÍS','GAHONA/GONZÁLEZ JAVIERA','MONÁRDEZ/DÍAZ CRISTIÁN','VEGA/BORDONES SERGIO DANIEL'],
+    8:['CARDEMIL/MALDONADO JOAQUÍN','LOBOS/ARAYA CONSTANZA','MERY/AMAYA VALENTINA','NÚÑEZ/ROJAS SOFÍA'],
+    9:['CALLEJAS/TORRES ALEXXANDRA BELÉN','CAMPUSANO/ROMERO VALENTINA','TABILO/SAAVEDRA FRANCISCA ISIDORA'],
+    10:['BRUN/MERY FRANCO MAURICIO','ERLER/LÓPEZ RENATO','MERIÑO/TRIGO JUAN FRANCISCO','GUZMAN TOMAS'],
+    11:['BENAVIDES/FERNÁNDEZ DAVID BENJAMÍN','CORTÉS/MARÍN MISAEL','MUÑOZ/MARTÍNEZ GIANCARLO','ARAYA/PÉREZ JOSÉ'],
+    12:['ARACENA/MUÑOZ LUCIANA DE LOS ANGELES','CONTRERAS VALENTINA','CIFUENTES/PIÑONES PAULA','GARCÍA/LORCA NICOLE'],
+    13:['AGUIRRE/GUERRA JOSÉ','FIGUEROA/ZEPEDA DIEGO','CORTÉS/EGAÑA JOSÉ','SHUKLA/ACUÑA LUCIANO'],
+    14:['ESPINOZA/TOBAR MATÍAS','HERNÁNDEZ/RIVERA MIGUEL ANGEL','BARRIOS/GALLEGUILLOS CARLA VALENTINA'],
+    15:['GUTIÉRREZ/GONZALES RODRIGO','MARTÍNEZ/NAVEA JOAQUÍN','PÉREZ/LAGOS DANTE','VEGA/ALCOZER FABIÁN']
+  },
+  '2': {
+    1:['BARTUREN/OLA SOLO MAIDER','LENIZ/RAMIREZ ANER','MARIN/OLABARRIA IBON','SARALEGI/BIDAURRETA UNAI'],
+    2:['SOTO/OJEDA PEDRO','AGUIRRE/RODRÍGUEZ IGNACIO ARTURO','CHÁVEZ/MOSQUERA DAMIÁN IGNACIO','ZEPEDA/VEGA ANTONELLA'],
+    3:['CORROTEA/CONTRERAS BASTIÁN EDUARDO','OLIVARES/ARAYA MATÍAS','JERÓNIMO/HENRÍQUEZ MELANY MIYARAY','ALAMO/JORQUERA SOHAD JASMÍN'],
+    4:['ROJAS/SASSO ALLAN','GARCIA URRUTIA/BACA CARLOS','ARAYA/NEIRA GENESIS'],
+    5:['ASCUÍ/JULIA MARTINA','SOTO/CAROCA JOAQUIN','TRUJILLO/PÉREZ TOMÁS','WALKER/VALENZUELA MELANIE'],
+    6:['RIVERA/RAMÍREZ ANTONIA','ORTEGA/RAMOS FRANCESCA','MOLINA/COLLAO ALEJANDRA','BUGUEÑO/SAMBRA MAURA'],
+    7:['CARRASCO/OLIVARES CRISTÓBAL RODRIGO','PEÑAFIEL/PIZARRO DAVID IGNACIO','CONTRERAS BELÉN','SEURA/CASTILLO VALENTINA'],
+    8:['CISTERNAS/ROJAS MATIAS','VÉLIZ/PIZARRO JAVIER','YAZIGI/CASANOVA FARID','SANTANA/ÁVALOS RICARDO'],
+    9:['FUENTES/UBEDA ULISES','GONZÁLEZ/CUADRA TOMÁS','NÚÑEZ/ÁLVAREZ JULIO'],
+    10:['IBARRA/HECKERSDORF ALMENDRA','HODGSON/CONTADOR JOSEPH STEFAN','LABRAÑA/URÍZAR MAXIMILIANO','SAN JUAN/LEIVA MARTÍN'],
+    11:['ORTIZ/VEGA VIVIAN SCARLETH','LEYTON/ASTUDILLO FERNANDA SOFÍA','SANDOVAL/YAVAR RENATHA'],
+    13:['NÚÑEZ FRANCISCA']
+  }
+};
+
+// ═══ STATE ═══
+let currentUser = null;
+let investments = {}; // key p{p}-g{g} → { investor, allocations:{g→amount}, total, date, paralelo, grupo }
+let selectedInvestor = null;
+let groupAmounts = {}; // temp: targetGrupo → amount (1-10)
+let activeFilter = 'all';
+
+function loadInvestments(){
+  try{ investments = JSON.parse(localStorage.getItem(STORAGE_KEY))||{}; }catch{ investments={}; }
+}
+function saveInvestments(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(investments)); }
+
+function formatName(raw){
+  return raw.split('/').map(part =>
+    part.split(' ').map(w => w.charAt(0)+w.slice(1).toLowerCase()).join(' ')
+  ).join(' ');
+}
+function fmt(n){ return '$'+(n*1000).toLocaleString('en-US'); }
+
+// ═══ LOGIN ═══
+function switchLoginTab(tab){
+  document.querySelectorAll('.login-tab').forEach((el,i)=>{
+    el.classList.toggle('active',(i===0&&tab==='student')||(i===1&&tab==='teacher'));
+  });
+  document.getElementById('student-login').style.display=tab==='student'?'':'none';
+  document.getElementById('teacher-login').style.display=tab==='teacher'?'':'none';
+  document.getElementById('login-error').textContent='';
+}
+
+function updateGrupos(){
+  const p=document.getElementById('login-paralelo').value;
+  const gSel=document.getElementById('login-grupo');
+  const nSel=document.getElementById('login-nombre');
+  gSel.innerHTML='<option value="">Selecciona grupo…</option>';
+  nSel.innerHTML='<option value="">Selecciona tu nombre…</option>';
+  if(!p)return;
+  Object.keys(STUDENTS[p]).map(Number).sort((a,b)=>a-b).forEach(g=>{
+    const o=document.createElement('option');
+    o.value=g; o.textContent=`Grupo ${g}`;
+    gSel.appendChild(o);
+  });
+}
+
+function updateNombres(){
+  const p=document.getElementById('login-paralelo').value;
+  const g=document.getElementById('login-grupo').value;
+  const nSel=document.getElementById('login-nombre');
+  nSel.innerHTML='<option value="">Selecciona tu nombre…</option>';
+  if(!p||!g)return;
+  (STUDENTS[p][parseInt(g)]||[]).forEach(name=>{
+    const o=document.createElement('option');
+    o.value=name; o.textContent=formatName(name);
+    nSel.appendChild(o);
+  });
+}
+
+function loginStudent(){
+  const p=document.getElementById('login-paralelo').value;
+  const g=document.getElementById('login-grupo').value;
+  const n=document.getElementById('login-nombre').value;
+  if(!p||!g||!n){ document.getElementById('login-error').textContent='Por favor completa todos los campos.'; return; }
+  currentUser={type:'student',paralelo:p,grupo:parseInt(g),nombre:n};
+  enterApp();
+}
+
+function loginTeacher(){
+  const pass=document.getElementById('teacher-pass').value;
+  if(pass!==TEACHER_PASS){ document.getElementById('login-error').textContent='Contraseña incorrecta.'; return; }
+  currentUser={type:'teacher'};
+  enterApp();
+}
+
+function logout(){
+  currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('teacher-pass').value='';
+  document.getElementById('login-paralelo').value='';
+  document.getElementById('login-grupo').innerHTML='<option value="">Selecciona grupo…</option>';
+  document.getElementById('login-nombre').innerHTML='<option value="">Selecciona tu nombre…</option>';
+  document.getElementById('login-error').textContent='';
+}
+
+// ═══ APP ═══
+function enterApp(){
+  loadInvestments();
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  buildNav();
+  if(currentUser.type==='student'){
+    document.getElementById('user-badge-text').innerHTML=`<strong>${formatName(currentUser.nombre)}</strong> · P${currentUser.paralelo} G${currentUser.grupo}`;
+    showView('invest');
+    setupInvestView();
+  } else {
+    document.getElementById('user-badge-text').innerHTML=`<strong>Yanixza Alfaro</strong> · Docente`;
+    showView('ranking');
+  }
+}
+
+function buildNav(){
+  const tabs=document.getElementById('nav-tabs');
+  tabs.innerHTML='';
+  const navItems=currentUser.type==='student'
+    ?[{id:'invest',label:'💼 Mi Inversión'},{id:'ranking',label:'🏆 Ranking'}]
+    :[{id:'ranking',label:'🏆 Ranking'},{id:'general',label:'📊 Vista General'},
+      {id:'paralelo1',label:'📚 Paralelo 1'},{id:'paralelo2',label:'📚 Paralelo 2'},
+      {id:'docente',label:'🔐 Panel Docente'}];
+  navItems.forEach(item=>{
+    const btn=document.createElement('button');
+    btn.className='nav-tab'; btn.textContent=item.label;
+    btn.onclick=()=>showView(item.id);
+    tabs.appendChild(btn);
+  });
+}
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  const v=document.getElementById('view-'+id);
+  if(v)v.classList.add('active');
+  const navMap=currentUser.type==='student'?['invest','ranking']:['ranking','general','paralelo1','paralelo2','docente'];
+  const idx=navMap.indexOf(id);
+  const tabs=document.querySelectorAll('.nav-tab');
+  if(tabs[idx])tabs[idx].classList.add('active');
+  loadInvestments();
+  if(id==='ranking')renderRanking();
+  if(id==='general')renderGeneral();
+  if(id==='paralelo1')renderParalelo('1');
+  if(id==='paralelo2')renderParalelo('2');
+  if(id==='docente')renderDocente();
+  if(id==='invest')refreshInvestView();
+}
+
+// ═══ INVEST VIEW ═══
+function setupInvestView(){
+  const {paralelo,grupo}=currentUser;
+  document.getElementById('invest-group-title').textContent=`Grupo ${grupo} · Paralelo ${paralelo}`;
+  groupAmounts={};
+
+  // Member selector
+  const ms=document.getElementById('member-selector');
+  ms.innerHTML='';
+  (STUDENTS[paralelo][grupo]||[]).forEach(name=>{
+    const btn=document.createElement('button');
+    btn.className='member-btn';
+    btn.textContent=formatName(name);
+    btn.onclick=()=>{
+      selectedInvestor=name;
+      ms.querySelectorAll('.member-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+    };
+    ms.appendChild(btn);
+  });
+
+  // Group target cards
+  const grid=document.getElementById('group-invest-grid');
+  grid.innerHTML='';
+  const grupos=Object.keys(STUDENTS[paralelo]).map(Number).sort((a,b)=>a-b).filter(g=>g!==grupo);
+  grupos.forEach(g=>{
+    const members=(STUDENTS[paralelo][g]||[]).map(formatName).join(', ');
+    const card=document.createElement('div');
+    card.className='group-target-card';
+    card.id=`gtcard-${g}`;
+    card.innerHTML=`
+      <div class="gt-name">Grupo ${g}</div>
+      <div class="gt-members">${members}</div>
+      <div class="gt-amount-row">
+        <span class="gt-amount-label">Inversión:</span>
+        <span class="gt-amount-val zero" id="gtval-${g}">Sin asignar</span>
+      </div>
+      <div class="group-slider-row">
+        <input type="range" class="group-mini-slider" id="gtslider-${g}" min="0" max="10" value="0"
+          oninput="updateGroupAmount(${g}, this)"/>
+        <span style="font-size:11px;color:var(--muted);min-width:48px;text-align:right" id="gtlabel-${g}">$0</span>
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  refreshInvestView();
+}
+
+function updateGroupAmount(g, slider){
+  const val=parseInt(slider.value);
+  const totalWithout=Object.entries(groupAmounts).filter(([k])=>parseInt(k)!==g).reduce((s,[,v])=>s+v,0);
+  if(totalWithout+val>10){
+    const max=10-totalWithout;
+    slider.value=max;
+    updateGroupAmount(g,slider);
+    return;
+  }
+  groupAmounts[g]=val;
+  if(val===0) delete groupAmounts[g];
+
+  const pct=(val/10*100).toFixed(0);
+  slider.style.setProperty('--pct',pct+'%');
+  const valEl=document.getElementById(`gtval-${g}`);
+  const lblEl=document.getElementById(`gtlabel-${g}`);
+  const card=document.getElementById(`gtcard-${g}`);
+  if(val>0){
+    valEl.className='gt-amount-val'; valEl.textContent=`$${(val*1000).toLocaleString('en-US')}`;
+    card.classList.add('has-amount');
+  } else {
+    valEl.className='gt-amount-val zero'; valEl.textContent='Sin asignar';
+    card.classList.remove('has-amount');
+  }
+  lblEl.textContent=val>0?`$${(val*1000).toLocaleString('en-US')}`:'$0';
+  updateBudgetIndicator();
+}
+
+function updateBudgetIndicator(){
+  const total=Object.values(groupAmounts).reduce((s,v)=>s+v,0);
+  const remaining=10-total;
+  const pct=(total/10*100).toFixed(0);
+  document.getElementById('bi-assigned').textContent=`$${(total*1000).toLocaleString('en-US')}`;
+  const remEl=document.getElementById('bi-remaining');
+  remEl.textContent=`$${(remaining*1000).toLocaleString('en-US')}`;
+  remEl.className='bi-val '+(remaining>0?'ok':remaining===0?'warn':'over');
+  document.getElementById('bi-count').textContent=Object.keys(groupAmounts).length;
+  const bar=document.getElementById('budget-bar-fill');
+  bar.style.width=Math.min(pct,100)+'%';
+  bar.style.background=total<=10?'var(--green)':'var(--red)';
+  // Hero
+  document.getElementById('budget-assigned').textContent=`$${(total*1000).toLocaleString('en-US')}`;
+  document.getElementById('budget-remaining').textContent=`$${(remaining*1000).toLocaleString('en-US')}`;
+  document.getElementById('budget-remaining').style.color=remaining>=0?'#fff':'#FF8FA0';
+}
+
+function refreshInvestView(){
+  if(currentUser.type!=='student')return;
+  const key=`p${currentUser.paralelo}-g${currentUser.grupo}`;
+  const inv=investments[key];
+  const formSection=document.getElementById('invest-form-section');
+  const resultCard=document.getElementById('invest-result-card');
+  if(inv){
+    formSection.style.display='none';
+    resultCard.style.display='block';
+    document.getElementById('result-investor').textContent=formatName(inv.investor);
+    document.getElementById('result-total').textContent=`$${(inv.total*1000).toLocaleString('en-US')}`;
+    document.getElementById('result-date').textContent=inv.date;
+    // Allocation table
+    const allocRows=Object.entries(inv.allocations).sort((a,b)=>b[1]-a[1]).map(([g,amt])=>
+      `<tr><td>Grupo ${g}</td><td>$${(amt*1000).toLocaleString('en-US')}</td></tr>`).join('');
+    document.getElementById('result-alloc').innerHTML=allocRows;
+    document.getElementById('budget-assigned').textContent=`$${(inv.total*1000).toLocaleString('en-US')}`;
+    document.getElementById('budget-remaining').textContent=`$${((10-inv.total)*1000).toLocaleString('en-US')}`;
+  } else {
+    formSection.style.display='block';
+    resultCard.style.display='none';
+    updateBudgetIndicator();
+  }
+}
+
+function submitInvestment(){
+  if(!selectedInvestor){ showToast('Designa al inversor del grupo primero.','error'); return; }
+  const total=Object.values(groupAmounts).reduce((s,v)=>s+v,0);
+  if(total===0){ showToast('Asigna al menos $1.000 a un grupo.','error'); return; }
+  if(total>10){ showToast('El total supera $10.000. Ajusta los montos.','error'); return; }
+  const key=`p${currentUser.paralelo}-g${currentUser.grupo}`;
+  investments[key]={
+    investor:selectedInvestor,
+    allocations:{...groupAmounts},
+    total,
+    paralelo:currentUser.paralelo,
+    grupo:currentUser.grupo,
+    date:new Date().toLocaleString('es-CL',{dateStyle:'short',timeStyle:'short'})
+  };
+  saveInvestments();
+  showToast('✅ Inversión registrada con éxito.','success');
+  refreshInvestView();
+}
+
+function changeInvestment(){
+  const key=`p${currentUser.paralelo}-g${currentUser.grupo}`;
+  delete investments[key];
+  saveInvestments();
+  selectedInvestor=null;
+  groupAmounts={};
+  document.getElementById('member-selector').querySelectorAll('.member-btn').forEach(b=>b.classList.remove('selected'));
+  // Reset sliders
+  const {paralelo,grupo}=currentUser;
+  Object.keys(STUDENTS[paralelo]).map(Number).filter(g=>g!==grupo).forEach(g=>{
+    const sl=document.getElementById(`gtslider-${g}`);
+    if(sl){sl.value=0;sl.style.setProperty('--pct','0%');}
+    const valEl=document.getElementById(`gtval-${g}`);
+    if(valEl){valEl.className='gt-amount-val zero';valEl.textContent='Sin asignar';}
+    const lblEl=document.getElementById(`gtlabel-${g}`);
+    if(lblEl)lblEl.textContent='$0';
+    const card=document.getElementById(`gtcard-${g}`);
+    if(card)card.classList.remove('has-amount');
+  });
+  updateBudgetIndicator();
+  refreshInvestView();
+}
+
+// ═══ RANKING ═══
+function renderRanking(){
+  const sorted=Object.values(investments).sort((a,b)=>b.total-a.total).slice(0,5);
+  const list=document.getElementById('ranking-list');
+  const maxAmt=sorted[0]?.total||10;
+  if(sorted.length===0){
+    list.innerHTML='<div class="empty-ranking"><div class="emoji">📊</div><p>Aún no hay inversiones registradas</p></div>';
+  } else {
+    list.innerHTML=sorted.map((inv,i)=>{
+      const pct=(inv.total/maxAmt*100).toFixed(1);
+      const posClass=['pos1','pos2','pos3','pos4','pos5'][i];
+      const grupos=Object.entries(inv.allocations).sort((a,b)=>b[1]-a[1]).map(([g,a])=>`G${g}:$${(a*1000).toLocaleString('en-US')}`).join(' · ');
+      return `<div class="ranking-item">
+        <div class="rank-pos ${posClass}">${i+1}</div>
+        <div class="rank-info">
+          <div class="group-label">Paralelo ${inv.paralelo}</div>
+          <div class="group-name">Grupo ${inv.grupo}</div>
+        </div>
+        <div class="rank-bar-wrap"><div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%"></div></div></div>
+        <div class="rank-amount">$${(inv.total*1000).toLocaleString('en-US')}<small>${grupos}</small></div>
+      </div>`;
+    }).join('');
+  }
+  // Progress
+  const pp=document.getElementById('progress-paralelo');
+  pp.innerHTML=['1','2'].map(p=>{
+    const total=Object.keys(STUDENTS[p]).length;
+    const done=Object.values(investments).filter(i=>i.paralelo==p).length;
+    const pct=(done/total*100).toFixed(0);
+    return `<div class="progress-row">
+      <span class="progress-label">Paralelo ${p}</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${p==='1'?'var(--blue)':'var(--gold)'}"></div></div>
+      <span class="progress-count">${done}/${total} grupos</span>
+    </div>`;
+  }).join('');
+}
+
+// ═══ GENERAL ═══
+function renderGeneral(){
+  const allInv=Object.values(investments);
+  const total1=Object.keys(STUDENTS['1']).length;
+  const total2=Object.keys(STUDENTS['2']).length;
+  const totalGroups=total1+total2;
+  const totalDone=allInv.length;
+  const totalCap=allInv.reduce((s,i)=>s+i.total*1000,0);
+  document.getElementById('general-stats').innerHTML=`
+    <div class="stat-card"><div class="label">Grupos Totales</div><div class="value">${totalGroups}</div></div>
+    <div class="stat-card accent"><div class="label">Ya Invirtieron</div><div class="value">${totalDone}<span>/${totalGroups}</span></div></div>
+    <div class="stat-card gold"><div class="label">Capital Total Movilizado</div><div class="value">$${(totalCap/1000).toFixed(0)}K</div></div>
+    <div class="stat-card"><div class="label">Pendientes</div><div class="value">${totalGroups-totalDone}</div></div>`;
+
+  // Which groups received most investment
+  const received={};
+  allInv.forEach(inv=>{
+    Object.entries(inv.allocations).forEach(([g,amt])=>{
+      const key=`P${inv.paralelo}-G${g}`;
+      received[key]=(received[key]||0)+amt;
+    });
+  });
+  const sortedR=Object.entries(received).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxR=sortedR[0]?.[1]||1;
+  const COLORS=['#1A5FC8','#F5A623','#15B97A','#E8445A','#9B59B6','#E67E22','#1ABC9C','#2C3E50'];
+  document.getElementById('chart-received').innerHTML=sortedR.length===0
+    ?'<div style="color:var(--muted);text-align:center;padding:20px;font-size:13px">Sin datos aún</div>'
+    :sortedR.map(([label,amt],i)=>`
+      <div class="donut-row">
+        <div class="donut-color" style="background:${COLORS[i%COLORS.length]}"></div>
+        <div class="donut-label">${label}</div>
+        <div class="donut-bar"><div class="mini-bar" style="width:${(amt/maxR*100).toFixed(0)}%;background:${COLORS[i%COLORS.length]}"></div></div>
+        <div class="donut-count">$${(amt*1000).toLocaleString('en-US')}</div>
+      </div>`).join('');
+
+  // Paralelos
+  const p1Cap=allInv.filter(i=>i.paralelo=='1').reduce((s,i)=>s+i.total*1000,0);
+  const p2Cap=allInv.filter(i=>i.paralelo=='2').reduce((s,i)=>s+i.total*1000,0);
+  const maxP=Math.max(p1Cap,p2Cap)||1;
+  document.getElementById('chart-paralelos').innerHTML=`
+    <div class="donut-row">
+      <div class="donut-color" style="background:var(--blue)"></div>
+      <div class="donut-label">Paralelo 1 (${total1} grupos)</div>
+      <div class="donut-bar"><div class="mini-bar" style="width:${(p1Cap/maxP*100).toFixed(0)}%;background:var(--blue)"></div></div>
+      <div class="donut-count">$${(p1Cap/1000).toFixed(0)}K</div>
+    </div>
+    <div class="donut-row">
+      <div class="donut-color" style="background:var(--gold)"></div>
+      <div class="donut-label">Paralelo 2 (${total2} grupos)</div>
+      <div class="donut-bar"><div class="mini-bar" style="width:${(p2Cap/maxP*100).toFixed(0)}%;background:var(--gold)"></div></div>
+      <div class="donut-count">$${(p2Cap/1000).toFixed(0)}K</div>
+    </div>`;
+
+  // Ranking
+  const sorted=Object.values(investments).sort((a,b)=>b.total-a.total).slice(0,5);
+  const maxAmt=sorted[0]?.total||10;
+  const rg=document.getElementById('ranking-general');
+  rg.innerHTML=sorted.length===0
+    ?'<div class="empty-ranking"><div class="emoji">📊</div><p>Aún no hay inversiones</p></div>'
+    :sorted.map((inv,i)=>{
+        const pct=(inv.total/maxAmt*100).toFixed(1);
+        const posClass=['pos1','pos2','pos3','pos4','pos5'][i];
+        const grupos=Object.entries(inv.allocations).sort((a,b)=>b[1]-a[1]).map(([g,a])=>`G${g}: $${(a*1000).toLocaleString('en-US')}`).join(' · ');
+        return `<div class="ranking-item">
+          <div class="rank-pos ${posClass}">${i+1}</div>
+          <div class="rank-info">
+            <div class="group-label">Paralelo ${inv.paralelo}</div>
+            <div class="group-name">Grupo ${inv.grupo}</div>
+          </div>
+          <div class="rank-bar-wrap"><div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%"></div></div></div>
+          <div class="rank-amount">$${(inv.total*1000).toLocaleString('en-US')}<small>${grupos}</small></div>
+        </div>`;
+      }).join('');
+}
+
+// ═══ PARALELO ═══
+function renderParalelo(p){
+  const cont=document.getElementById(`paralelo${p}-content`);
+  const grupos=Object.keys(STUDENTS[p]).map(Number).sort((a,b)=>a-b);
+  const invs=Object.values(investments).filter(i=>i.paralelo==p).sort((a,b)=>b.total-a.total);
+  const total=grupos.length;
+  const done=invs.length;
+  const cap=invs.reduce((s,i)=>s+i.total*1000,0);
+
+  // Compute received per group in this paralelo
+  const received={};
+  invs.forEach(inv=>{
+    Object.entries(inv.allocations).forEach(([g,amt])=>{
+      received[parseInt(g)]=(received[parseInt(g)]||0)+amt;
+    });
+  });
+
+  let html=`
+    <div class="stats-grid" style="margin-bottom:24px">
+      <div class="stat-card"><div class="label">Grupos Paralelo ${p}</div><div class="value">${total}</div></div>
+      <div class="stat-card accent"><div class="label">Ya Invirtieron</div><div class="value">${done}<span>/ ${total}</span></div></div>
+      <div class="stat-card gold"><div class="label">Capital Movilizado</div><div class="value">$${(cap/1000).toFixed(0)}K</div></div>
+    </div>`;
+
+  if(invs.length>0){
+    const maxAmt=invs[0].total;
+    html+=`<div class="ranking-card" style="margin-bottom:24px">
+      <div class="ranking-header"><div class="trophy">🥇</div>
+        <div><h3>Ranking Paralelo ${p} — Mayor Capital Invertido</h3><p>${done} grupo${done!==1?'s':''} han registrado su inversión</p></div>
+      </div>
+      <div class="ranking-list">
+        ${invs.slice(0,5).map((inv,i)=>{
+          const pct=(inv.total/maxAmt*100).toFixed(1);
+          const posClass=['pos1','pos2','pos3','pos4','pos5'][i];
+          const detalle=Object.entries(inv.allocations).sort((a,b)=>b[1]-a[1]).map(([g,a])=>`G${g}: $${(a*1000).toLocaleString('en-US')}`).join(' · ');
+          return `<div class="ranking-item">
+            <div class="rank-pos ${posClass}">${i+1}</div>
+            <div class="rank-info"><div class="group-label">Paralelo ${p}</div><div class="group-name">Grupo ${inv.grupo}</div></div>
+            <div class="rank-bar-wrap"><div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%"></div></div></div>
+            <div class="rank-amount">$${(inv.total*1000).toLocaleString('en-US')}<small>${detalle}</small></div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  html+=`<div class="section-header"><h3>📋 Estado de Grupos — Paralelo ${p}</h3></div>
+    <div class="table-card"><table>
+      <thead><tr><th>Grupo</th><th>Inversor</th><th>Total Invertido</th><th>Distribuido en</th><th>Recibe Inversión</th><th>Estado</th></tr></thead>
+      <tbody>
+        ${grupos.map(g=>{
+          const key=`p${p}-g${g}`;
+          const inv=investments[key];
+          const allocDetail=inv?Object.entries(inv.allocations).sort((a,b)=>b[1]-a[1]).map(([tg,amt])=>`<span class="badge badge-blue" style="margin:1px">G${tg}: $${(amt*1000).toLocaleString('en-US')}</span>`).join(' '):'-';
+          const recAmt=received[g]||0;
+          return `<tr>
+            <td><strong>Grupo ${g}</strong></td>
+            <td>${inv?formatName(inv.investor):'<span class="no-invested">—</span>'}</td>
+            <td>${inv?`<span class="amount-pill">$${(inv.total*1000).toLocaleString('en-US')}</span>`:'<span class="no-invested">—</span>'}</td>
+            <td>${inv?allocDetail:'<span class="no-invested">—</span>'}</td>
+            <td>${recAmt>0?`<span class="badge badge-green">$${(recAmt*1000).toLocaleString('en-US')}</span>`:'<span class="no-invested">—</span>'}</td>
+            <td>${inv?'<span class="badge badge-green">✅ Invertido</span>':'<span class="badge badge-gray">⏳ Pendiente</span>'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table></div>`;
+
+  cont.innerHTML=html;
+}
+
+// ═══ DOCENTE ═══
+function setFilter(f){
+  activeFilter=f;
+  ['all','p1','p2','pending'].forEach(id=>{
+    document.getElementById('filter-'+id)?.classList.toggle('active',id===f);
+  });
+  renderDocenteTable();
+}
+
+function renderDocente(){
+  const allInv=Object.values(investments);
+  const totalGroups=Object.keys(STUDENTS['1']).length+Object.keys(STUDENTS['2']).length;
+  const done=allInv.length;
+  const cap=allInv.reduce((s,i)=>s+i.total*1000,0);
+  const max=allInv.reduce((mx,i)=>i.total>mx?i.total:mx,0);
+  document.getElementById('docente-stats').innerHTML=`
+    <div class="stat-card"><div class="label">Total Grupos</div><div class="value">${totalGroups}</div></div>
+    <div class="stat-card accent"><div class="label">Invertidos</div><div class="value">${done}<span>/${totalGroups}</span></div></div>
+    <div class="stat-card"><div class="label">Pendientes</div><div class="value">${totalGroups-done}</div></div>
+    <div class="stat-card gold"><div class="label">Capital Total</div><div class="value">$${(cap/1000).toFixed(0)}K</div></div>
+    <div class="stat-card"><div class="label">Mayor Inversión</div><div class="value">$${(max*1000).toLocaleString('en-US')}</div></div>`;
+  renderDocenteTable();
+}
+
+function renderDocenteTable(){
+  const query=(document.getElementById('docente-search')?.value||'').toLowerCase();
+  const allGroups=[];
+  ['1','2'].forEach(p=>{
+    Object.keys(STUDENTS[p]).forEach(g=>{
+      const key=`p${p}-g${g}`;
+      allGroups.push({p,g:parseInt(g),inv:investments[key]});
+    });
+  });
+  let filtered=allGroups;
+  if(activeFilter==='1')filtered=filtered.filter(x=>x.p==='1');
+  if(activeFilter==='2')filtered=filtered.filter(x=>x.p==='2');
+  if(activeFilter==='pending')filtered=filtered.filter(x=>!x.inv);
+  if(query){
+    filtered=filtered.filter(x=>{
+      const inv=x.inv;
+      return `paralelo ${x.p}`.includes(query)||`grupo ${x.g}`.includes(query)||
+        (inv&&inv.investor.toLowerCase().includes(query))||
+        (inv&&Object.keys(inv.allocations).some(g=>`grupo ${g}`.includes(query)));
+    });
+  }
+  filtered.sort((a,b)=>a.p.localeCompare(b.p)||a.g-b.g);
+  const tbody=document.getElementById('docente-table-body');
+  tbody.innerHTML=filtered.map(({p,g,inv})=>{
+    const allocDetail=inv?Object.entries(inv.allocations).sort((a,b)=>b[1]-a[1])
+      .map(([tg,amt])=>`<span class="badge badge-blue" style="margin:2px;font-size:10px">G${tg}: $${(amt*1000).toLocaleString('en-US')}</span>`).join('')
+      :'<span class="no-invested">—</span>';
+    return `<tr>
+      <td><span class="badge ${p==='1'?'badge-blue':'badge-gold'}">P${p}</span></td>
+      <td><strong>Grupo ${g}</strong></td>
+      <td>${inv?formatName(inv.investor):'<span class="no-invested">—</span>'}</td>
+      <td>${allocDetail}</td>
+      <td>${inv?`<span class="amount-pill">$${(inv.total*1000).toLocaleString('en-US')}</span>`:'<span class="no-invested">—</span>'}</td>
+      <td>${inv?inv.date:'<span class="no-invested">—</span>'}</td>
+      <td>${inv?'<span class="badge badge-green">✅ Invertido</span>':'<span class="badge badge-gray">⏳ Pendiente</span>'}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">Sin resultados</td></tr>';
+}
+
+// ═══ TOAST ═══
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+type;
+  setTimeout(()=>t.className='',3000);
+}
+
+// ═══ AUTO REFRESH ═══
+setInterval(()=>{
+  if(!currentUser)return;
+  const active=document.querySelector('.view.active');
+  if(active?.id==='view-ranking'){loadInvestments();renderRanking();}
+},15000);
+</script>
+</body>
+</html>
